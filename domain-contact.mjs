@@ -2,7 +2,7 @@ const airportJeweler = {
   name: "Airport Jeweler",
   street: "105 W Williamsburg Rd",
   city: "Sandston, VA 23150",
-  email: "sovrajewelsusa@gmail.com",
+  email: "Seedlife2002@yahoo.com",
   phone: "(804) 909-2683",
   telephone: "+18049092683",
 };
@@ -11,7 +11,7 @@ const contactReplacements = [
   ["<li>580 Fifth Avenue, Suite 1221</li>", `<li>${airportJeweler.name}</li><li>${airportJeweler.street}</li>`],
   ["580 Fifth Avenue, Suite 1221<br />", `${airportJeweler.name}<br />${airportJeweler.street}<br />`],
   ["New York, NY 10036", airportJeweler.city],
-  ["Vskjewels@gmail.com", airportJeweler.email],
+  ["sovrajewelsusa@gmail.com", airportJeweler.email],
   ["+16467734637", airportJeweler.telephone],
   ["(646) 773-4637", airportJeweler.phone],
   ["SOVRA JEWELS · NEW YORK", "SOVRA JEWELS · SANDSTON, VIRGINIA"],
