@@ -2,7 +2,7 @@ const airportJeweler = {
   name: "Airport Jeweler",
   street: "105 W Williamsburg Rd",
   city: "Sandston, VA 23150",
-  email: "Seedlife2002@yahoo.com",
+  email: "sovrajewelsusa@gmail.com",
   phone: "(804) 909-2683",
   telephone: "+18049092683",
 };
