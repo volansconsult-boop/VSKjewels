@@ -22,9 +22,47 @@ const contactReplacements = [
   ["we&rsquo;re based on Fifth Avenue in New York", "you can reach us at Airport Jeweler in Sandston, Virginia"],
 ];
 
+const heroVideo = "sovra-bestseller-motion-editorial.mp4";
+
+async function serveHeroVideo(request, assets) {
+  const assetUrl = new URL(`/assets/${heroVideo}`, request.url);
+  const assetRequest = new Request(assetUrl, request);
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range") ?? "");
+  assetRequest.headers.delete("Range");
+  assetRequest.headers.delete("If-Range");
+
+  const source = await assets.fetch(assetRequest);
+  if (source.status !== 200) return source;
+
+  const headers = new Headers(source.headers);
+  headers.set("Accept-Ranges", "bytes");
+  const ifRange = request.headers.get("If-Range");
+  const length = Number(headers.get("Content-Length"));
+
+  if (request.method !== "GET" || !range || (!range[1] && !range[2]) || !(length > 0)
+      || (ifRange && ifRange !== headers.get("ETag") && ifRange !== headers.get("Last-Modified"))) {
+    return new Response(source.body, { headers });
+  }
+
+  const start = range[1] ? Number(range[1]) : Math.max(0, length - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), length - 1) : length - 1;
+  if (start >= length || start > end) {
+    await source.body?.cancel();
+    headers.set("Content-Range", `bytes */${length}`);
+    headers.set("Content-Length", "0");
+    return new Response(null, { status: 416, headers });
+  }
+
+  const body = (await source.arrayBuffer()).slice(start, end + 1);
+  headers.set("Content-Range", `bytes ${start}-${end}/${length}`);
+  headers.set("Content-Length", String(body.byteLength));
+  return new Response(body, { status: 206, headers });
+}
+
 export default {
   async fetch(request, env) {
-    const { hostname } = new URL(request.url);
+    const { hostname, pathname } = new URL(request.url);
+    if (pathname === `/media/${heroVideo}`) return serveHeroVideo(request, env.ASSETS);
     if (hostname !== "luxesovra.com") return env.ASSETS.fetch(request);
 
     // Revalidate the generated HTML separately from the shared source asset.
