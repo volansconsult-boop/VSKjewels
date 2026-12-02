@@ -230,6 +230,8 @@ img, svg { max-width: 100%; display: block; }
   background: #fff;
   display: block;
 }
+.catalog-embed { overflow: hidden; }
+.catalog-embed iframe { transform-origin: top left; }
 .frame--tall { height: 1800px; }
 .frame--std  { height: 1600px; }
 
