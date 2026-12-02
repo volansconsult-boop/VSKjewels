@@ -485,6 +485,11 @@ dialog {width:min(560px,calc(100% - 24px));max-height:90svh;overflow:auto;border
   text-underline-offset: 4px;
   cursor: pointer;
 }
+/* Keep the pause control available on keyboard focus. */
+.showcase__toggle--playing:not(:focus-visible) {
+  position: absolute;
+  clip-path: inset(50%);
+}
 @media (max-width: 760px) {
   .showcase {
     padding: 12px 12px 24px;

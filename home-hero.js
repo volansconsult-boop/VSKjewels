@@ -13,6 +13,7 @@
 
   function syncToggle() {
     toggle.textContent = video.paused ? "Play video" : "Pause video";
+    toggle.classList.toggle("showcase__toggle--playing", !video.paused);
   }
 
   function respectMotionPreference() {
