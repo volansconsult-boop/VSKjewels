@@ -15,17 +15,24 @@
     toggle.textContent = video.paused ? "Play video" : "Pause video";
   }
 
+  function respectMotionPreference() {
+    if (!reducedMotion.matches) return;
+    video.autoplay = false;
+    video.pause();
+  }
+
+  respectMotionPreference();
+  syncToggle();
   toggle.hidden = false;
   video.addEventListener("play", syncToggle);
   video.addEventListener("pause", syncToggle);
   video.addEventListener("error", () => { toggle.hidden = true; });
   toggle.addEventListener("click", () => {
     if (video.paused) play();
-    else video.pause();
+    else {
+      video.autoplay = false;
+      video.pause();
+    }
   });
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) video.pause();
-  });
-
-  if (!reducedMotion.matches) play();
+  reducedMotion.addEventListener("change", respectMotionPreference);
 })();

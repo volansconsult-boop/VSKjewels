@@ -37,23 +37,24 @@ async function serveHeroVideo(request, assets) {
   const headers = new Headers(source.headers);
   headers.set("Accept-Ranges", "bytes");
   const ifRange = request.headers.get("If-Range");
-  const length = Number(headers.get("Content-Length"));
 
-  if (request.method !== "GET" || !range || (!range[1] && !range[2]) || !(length > 0)
+  if (request.method !== "GET" || !range || (!range[1] && !range[2])
       || (ifRange && ifRange !== headers.get("ETag") && ifRange !== headers.get("Last-Modified"))) {
     return new Response(source.body, { headers });
   }
 
+  // The asset binding may expose a stream without a Content-Length header.
+  const videoBytes = await source.arrayBuffer();
+  const length = videoBytes.byteLength;
   const start = range[1] ? Number(range[1]) : Math.max(0, length - Number(range[2]));
   const end = range[1] && range[2] ? Math.min(Number(range[2]), length - 1) : length - 1;
   if (start >= length || start > end) {
-    await source.body?.cancel();
     headers.set("Content-Range", `bytes */${length}`);
     headers.set("Content-Length", "0");
     return new Response(null, { status: 416, headers });
   }
 
-  const body = (await source.arrayBuffer()).slice(start, end + 1);
+  const body = videoBytes.slice(start, end + 1);
   headers.set("Content-Range", `bytes ${start}-${end}/${length}`);
   headers.set("Content-Length", String(body.byteLength));
   return new Response(body, { status: 206, headers });
